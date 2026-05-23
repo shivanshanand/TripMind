@@ -29,16 +29,26 @@ export const registerUser = asyncHandler(async (req, res) => {
 
   const token = generateToken(user._id);
 
-  res.status(201).json(
-    new ApiResponse(201, "User registered successfully", {
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
-      token,
-    }),
-  );
+  const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "none",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+
+  res
+    .cookie("token", token, cookieOptions)
+    .status(201)
+    .json(
+      new ApiResponse(201, "User registered successfully", {
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+        },
+        token,
+      }),
+    );
 });
 
 export const loginUser = asyncHandler(async (req, res) => {
@@ -63,7 +73,7 @@ export const loginUser = asyncHandler(async (req, res) => {
   const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    sameSite: "none",
     maxAge: 7 * 24 * 60 * 60 * 1000,
   };
 
@@ -87,7 +97,7 @@ export const logoutUser = asyncHandler(async (req, res) => {
     .clearCookie("token", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "none",
     })
     .status(200)
     .json(new ApiResponse(200, "Logged out successfully"));
